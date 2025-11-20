@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>تسجيل الدخول | VOChat</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f0f12; --card:rgba(255,255,255,.10); --card-strong:rgba(255,255,255,.16);
+    --border:rgba(255,255,255,.18); --text:#fff; --muted:#c9c9cf;
+    --brand:#8a2be2; --brand-2:#6d22c4; --danger:#ff4d4f; --ok:#22c55e;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:radial-gradient(1300px 800px at 80% -10%, #1a1a21 0%, #0f0f12 55%),
+              radial-gradient(1000px 600px at -10% 110%, #1a1124 0%, #0f0f12 60%);
+    color:var(--text); font-family:Inter, system-ui, Arial, sans-serif; display:grid; place-items:center;
+  }
+  .wrap{width:min(560px,92vw)}
+  .brand{display:flex; align-items:center; gap:10px; margin-bottom:18px}
+  .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--brand),var(--brand-2)); display:grid;place-items:center; font-weight:700}
+  .title{font-size:20px;font-weight:700}
+  .card{
+    background:var(--card); border:1px solid var(--border); border-radius:16px; padding:22px;
+    backdrop-filter: blur(14px) saturate(160%); box-shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  .row{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .field{display:flex; flex-direction:column; gap:6px; margin-bottom:12px}
+  label{font-size:13px; color:var(--muted)}
+  .ctrl{
+    display:flex; align-items:center; gap:8px; background:var(--card-strong); border:1px solid var(--border);
+    border-radius:12px; padding:10px 12px;
+  }
+  input[type=email], input[type=password]{
+    flex:1; background:transparent; border:0; outline:0; color:var(--text); font-size:14px;
+  }
+  .toggle{
+    user-select:none; cursor:pointer; font-size:12px; color:var(--muted);
+    padding:4px 8px; border-radius:8px; border:1px solid transparent;
+  }
+  .toggle:hover{border-color:var(--border)}
+  .actions{display:flex; gap:10px; margin-top:8px}
+  .btn{
+    flex:1; padding:12px 14px; border:0; border-radius:12px; cursor:pointer; font-weight:700; font-size:14px;
+    transition:transform .15s ease, filter .15s ease;
+  }
+  .btn:disabled{opacity:.6; cursor:not-allowed}
+  .btn-primary{color:#fff; background:linear-gradient(135deg,var(--brand),var(--brand-2))}
+  .btn-primary:hover{filter:brightness(1.08); transform:translateY(-1px)}
+  .btn-ghost{background:rgba(255,255,255,.10); color:#fff; border:1px solid var(--border)}
+  .btn-ghost:hover{filter:brightness(1.05)}
+  .meta{display:flex; justify-content:space-between; gap:10px; margin-top:12px; color:var(--muted); font-size:12px}
+  .link{color:#c8b6ff; cursor:pointer; text-decoration:none}
+  .hint{font-size:12px; color:var(--muted); margin-top:10px}
+  .status{margin-top:12px; font-size:13px; min-height:20px}
+  .ok{color:var(--ok)}
+  .err{color:var(--danger)}
+  .divider{height:1px; background:var(--border); margin:14px 0}
+  .badges{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+  .badge{font-size:11px; color:#ddd; border:1px dashed var(--border); padding:6px 8px; border-radius:8px; background:rgba(255,255,255,.06)}
+  @media (max-width:520px){ .row{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="brand">
+    <div class="logo">VO</div>
+    <div class="title">VOChat — Login</div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div class="field">
+        <label for="email">البريد الإلكتروني</label>
+        <div class="ctrl"><input id="email" type="email" placeholder="you@example.com" autocomplete="email"></div>
+      </div>
+      <div class="field">
+        <label for="password">كلمة المرور</label>
+        <div class="ctrl">
+          <input id="password" type="password" placeholder="••••••••" autocomplete="current-password">
+          <span class="toggle" id="toggler">إظهار</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="btnLogin">تسجيل الدخول</button>
+      <button class="btn btn-ghost"   id="btnRegister">إنشاء حساب</button>
+    </div>
+
+    <div class="meta">
+      <span class="hint">الدخول يمنحك Free افتراضيًا، وPRO إذا كان بريدك مُسجّلًا كمشترك.</span>
+      <a href="/pricing.html" class="link">الخطط والأسعار</a>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="badges">
+      <div class="badge">حفظ الكوكي شهر</div>
+      <div class="badge">تشفير كلمة المرور (bcrypt)</div>
+      <div class="badge">واجهة زجاجية</div>
+      <div class="badge">RTL جاهز للموبايل</div>
+    </div>
+
+    <div class="status" id="status"></div>
+  </div>
+</div>
+
+<script>
+  // UI helpers
+  const $ = (s)=>document.querySelector(s);
+  const emailEl = $("#email");
+  const passEl  = $("#password");
+  const statusEl= $("#status");
+  const btnLogin= $("#btnLogin");
+  const btnReg  = $("#btnRegister");
+  const toggler = $("#toggler");
+
+  toggler.onclick = ()=>{
+    const t = passEl.type === "password" ? "text" : "password";
+    passEl.type = t;
+    toggler.textContent = t === "password" ? "إظهار" : "إخفاء";
+  };
+
+  function setBusy(b){
+    btnLogin.disabled = b; btnReg.disabled = b;
+    btnLogin.textContent = b ? "جارٍ..." : "تسجيل الدخول";
+  }
+  function show(msg, ok=false){
+    statusEl.textContent = msg || "";
+    statusEl.className = "status " + (ok ? "ok" : "err");
+  }
+  function validEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+
+  async function call(url, body){
+    const r = await fetch(url, {
+      method:"POST",
+      headers:{ "Content-Type":"application/json" },
+      body: JSON.stringify(body)
+    });
+    const data = await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(data.error || "Request failed");
+    return data;
+  }
+
+  btnLogin.onclick = async ()=>{
+    const email = emailEl.value.trim();
+    const password = passEl.value;
+    if(!validEmail(email)) return show("أدخل بريدًا صحيحًا");
+    if(password.length < 6) return show("كلمة المرور يجب أن تكون 6 أحرف على الأقل");
+    try{
+      setBusy(true);
+      const d = await call("/api/auth/login", { email, password });
+      show("تم تسجيل الدخول", true);
+      // الخادم يعيد الخطة في الكوكي. نعيد التوجيه للصفحة الرئيسية
+      location.href = "/";
+    }catch(e){
+      show(e.message || "خطأ في تسجيل الدخول");
+    }finally{ setBusy(false); }
+  };
+
+  btnReg.onclick = async ()=>{
+    const email = emailEl.value.trim();
+    const password = passEl.value;
+    if(!validEmail(email)) return show("أدخل بريدًا صحيحًا");
+    if(password.length < 6) return show("كلمة المرور يجب أن تكون 6 أحرف على الأقل");
+    try{
+      setBusy(true);
+      const d = await call("/api/auth/register", { email, password });
+      show("تم إنشاء الحساب", true);
+      location.href = "/";
+    }catch(e){
+      show(e.message || "لا يمكن إنشاء الحساب");
+    }finally{ setBusy(false); }
+  };
+
+  // اختصارات
+  document.addEventListener("keydown",(e)=>{
+    if(e.key==="Enter") btnLogin.click();
+  });
+</script>
+</body>
+</html>
